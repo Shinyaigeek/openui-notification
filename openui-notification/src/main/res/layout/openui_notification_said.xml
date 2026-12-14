@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/openui_notification_said"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:fallbackLineSpacing="false"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+    android:textSize="13sp"
+    android:textStyle="italic" />

@@ -140,7 +140,7 @@ class Lowering internal constructor(
             // As react-ui: only a primary button validates its form.
             val primary = (node.string("variant") ?: "primary") == "primary"
             val steps = (node.element.props["action"] as? OpenUIActionPlanValue)?.steps
-            val link = steps?.singleOrNull() as? ActionStep.OpenUrl
+            val link = (steps?.singleOrNull() as? ActionStep.OpenUrl)?.takeIf { it.url.startsWith("https://") || it.url.startsWith("http://") }
             ButtonEntry(node, label, primary, link?.let { Gesture.OpenUrl(it.url) } ?: Gesture.Dispatch(Interaction.Press(node.key, label, validate = primary)))
         }
         if (entries.isNotEmpty()) items.add(Item.Group(entries))
@@ -237,6 +237,7 @@ class Lowering internal constructor(
                 var budget = limits.heightDp
                 if (actions.size > 0) budget -= limits.actionRowDp
                 if (dialogue.pending != null) budget -= Metrics.SaidRow * fs
+                if (phase != Phase.Settled) budget -= Metrics.BusyRow
                 Body.Custom(fit(heading + blocks, budget, limits.widthDp, top = true))
             }
         }
@@ -367,7 +368,7 @@ class Lowering internal constructor(
                 whole(Block.Tags(tags), Metrics.TagRow * fs + Metrics.Gap, left)
             }
             is Block.Columns -> {
-                val cellWidth = (width - Metrics.ColumnGap * (block.cells.size - 1)) / block.cells.size
+                val cellWidth = (width - Metrics.ColumnGap * block.cells.size) / block.cells.size
                 val cells = block.cells.map { fit(it, left, cellWidth, top = false) }
                 if (cells.any { it.isEmpty() }) return null
                 Fitted(Block.Columns(cells), cells.maxOf { cell -> cell.sumOf { heightOf(it, cellWidth).toDouble() } }.toFloat())

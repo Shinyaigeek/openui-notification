@@ -1,1 +1,9 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Taps and replies in a notification arrive here as PendingIntents the library made itself. -->
+        <receiver
+            android:name=".OpenUINotificationReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

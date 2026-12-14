@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/openui_notification_toggle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="28dp"
+    android:orientation="horizontal">
+    <TextView
+        android:id="@+id/openui_notification_toggle_mark"
+        android:layout_width="30dp"
+        android:layout_height="wrap_content"
+        android:fallbackLineSpacing="false"
+        android:includeFontPadding="false"
+        android:textColor="@color/openui_notification_accent"
+        android:textSize="18sp" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/openui_notification_toggle_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fallbackLineSpacing="false"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Compat.Notification"
+            android:textSize="14sp" />
+        <TextView
+            android:id="@+id/openui_notification_toggle_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fallbackLineSpacing="false"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

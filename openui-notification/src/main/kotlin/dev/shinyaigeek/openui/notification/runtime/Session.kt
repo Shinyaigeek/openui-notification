@@ -397,6 +397,14 @@ class OpenUISession(
         }
     }
 
+    /**
+     * The person spoke to the assistant directly (a free reply in the shade): the next user turn,
+     * with the whole page state as its form state. Not part of openui-glance's runtime.
+     */
+    suspend fun say(message: String) = withContext(confined) {
+        if (!streaming) onAction(ActionEvent(ActionEvent.ContinueConversation, OpenUIObject.Empty, message, formState(null), null))
+    }
+
     /** Runs a mutation and waits for its tool. False stops the plan: the tool is missing or it threw. */
     private suspend fun mutate(id: String): Boolean {
         val r = result ?: return false

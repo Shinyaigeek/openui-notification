@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fills that sit on a light shade and on a dark one alike: a hue at low alpha over whatever is behind. -->
+    <color name="openui_notification_tone_neutral">#1F808080</color>
+    <color name="openui_notification_tone_info">#33257DE0</color>
+    <color name="openui_notification_tone_success">#3300B894</color>
+    <color name="openui_notification_tone_warning">#40F2A600</color>
+    <color name="openui_notification_tone_danger">#33EC4647</color>
+    <color name="openui_notification_rule">#33808080</color>
+    <color name="openui_notification_accent">#FF0B57D0</color>
+    <color name="openui_notification_error">#FFB3261E</color>
+</resources>

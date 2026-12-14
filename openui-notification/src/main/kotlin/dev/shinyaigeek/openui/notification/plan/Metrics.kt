@@ -25,6 +25,8 @@ internal object Metrics {
     const val Rule = 9f
     /** The line that shows what the person said while the assistant is thinking. */
     const val SaidRow = 24f
+    /** The progress bar a custom body draws for itself while the answer is not final. */
+    const val BusyRow = 10f
     const val CodeSp = 12f
     const val CalloutSp = 13f
     const val TagSp = 11f

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openui_notification_channel">Answers</string>
+    <string name="openui_notification_writing">Writing…</string>
+    <string name="openui_notification_loading">Loading…</string>
+    <string name="openui_notification_thinking">Thinking…</string>
+    <string name="openui_notification_you">You</string>
+    <string name="openui_notification_assistant">Assistant</string>
+    <string name="openui_notification_said">You: %1$s</string>
+    <string name="openui_notification_nothing">Nothing to show</string>
+    <plurals name="openui_notification_left_out">
+        <item quantity="one">%d part left out</item>
+        <item quantity="other">%d parts left out</item>
+    </plurals>
+</resources>
