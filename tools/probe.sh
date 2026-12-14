@@ -32,6 +32,16 @@ echo "== custom view height (DecoratedCustomViewStyle)"
 bench --es test height --ei n 0; echo "collapsed: $(span)"
 expand "0dp "; echo "expanded, no actions: $(span)"
 bench --es test height --ei n 3; echo "expanded, 3 actions: $(span)"
+bench --es test height --ei n 0 --ez chips true; echo "expanded, a reply action with 3 chips: $(span)"
+bench --es test height --ei n 2 --ez chips true; echo "expanded, 2 actions and a reply action with 3 chips: $(span)"
+
+echo "== BigTextStyle: height of the text of 600 words"
+tall() { "$ui" texts | grep "'w1 w2 " | python3 -c "
+import re,sys
+a=list(map(int,re.findall(r'\d+',sys.stdin.readline().split(' ')[0]))); print(f'{(a[3]-a[1])/$density:.0f}dp')"; }
+bench --es test bigtext --ei n 600; echo "no actions: $(tall)"
+bench --es test bigtext --ei n 600 --ez actions true; echo "3 actions: $(tall)"
+bench --es test bigtext --ei n 600 --ez chips true; echo "a reply action with 3 chips: $(tall)"
 
 echo "== actions shown of 5"
 bench --es test actions --ei n 5; ours | grep -c "Button 'Act"

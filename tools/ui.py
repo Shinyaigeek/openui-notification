@@ -24,8 +24,14 @@ def adb(*args, binary=False):
 
 
 def nodes():
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-    return list(ET.fromstring(adb("shell", "cat", "/sdcard/ui.xml")).iter("node"))
+    # The dump fails while the shade animates ("could not get idle state"); a second try is enough.
+    for attempt in range(3):
+        try:
+            adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+            return list(ET.fromstring(adb("shell", "cat", "/sdcard/ui.xml")).iter("node"))
+        except (subprocess.CalledProcessError, ET.ParseError):
+            time.sleep(1)
+    sys.exit("uiautomator could not dump the screen")
 
 
 def label(node):

@@ -3,6 +3,12 @@ API 34, Physical size: 1080x2400, 2.625 px per dp
 collapsed: 48dp high, 271dp wide
 expanded, no actions: 288dp high, 311dp wide
 expanded, 3 actions: 248dp high, 311dp wide
+expanded, a reply action with 3 chips: 280dp high, 311dp wide
+expanded, 2 actions and a reply action with 3 chips: 280dp high, 311dp wide
+== BigTextStyle: height of the text of 600 words
+no actions: 221dp
+3 actions: 201dp
+a reply action with 3 chips: 242dp
 == actions shown of 5
 3
 == reply chips shown of 6 choices
@@ -29,10 +35,10 @@ android.picture=Bitmap (1092x546)
 notification-extras chars=500000 Success(kotlin.Unit)
 notification-extras chars=600000 Failure(java.lang.RuntimeException: android.os.TransactionTooLargeException: data parcel size 1203180 bytes)
 == update rate: 40 updates of one notification
-rate n=40 gap=20 ms=902 readBackMatches=21 last=rate 21 shedLogged=1
-rate n=40 gap=100 ms=4101 readBackMatches=24 last=rate 39 shedLogged=1
-rate n=40 gap=210 ms=8495 readBackMatches=35 last=rate 39 shedLogged=1
-rate n=40 gap=250 ms=10084 readBackMatches=40 last=rate 40 shedLogged=0
+rate n=40 gap=20 ms=891 readBackMatches=27 last=rate 27 shedLogged=1
+rate n=40 gap=100 ms=4105 readBackMatches=24 last=rate 39 shedLogged=1
+rate n=40 gap=210 ms=8501 readBackMatches=35 last=rate 39 shedLogged=1
+rate n=40 gap=250 ms=10093 readBackMatches=40 last=rate 40 shedLogged=0
 rate n=40 gap=400 ms=16121 readBackMatches=40 last=rate 40 shedLogged=0
 == startActivity from the receiver of an action
 Background activity launch blocked

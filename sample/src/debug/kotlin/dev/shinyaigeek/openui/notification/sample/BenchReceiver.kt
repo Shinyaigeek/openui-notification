@@ -51,6 +51,9 @@ class BenchReceiver : BroadcastReceiver() {
                 val builder = base(context, "Ruler").setStyle(NotificationCompat.DecoratedCustomViewStyle())
                     .setCustomContentView(ruler()).setCustomBigContentView(ruler())
                 repeat(n) { builder.addAction(tap(context, it, "Act $it")) }
+                if (intent.getBooleanExtra("chips", false)) {
+                    builder.addAction(reply(context, 0, "Reply", RemoteInput.Builder("k").setChoices(arrayOf<CharSequence>("Good", "Fine", "Bad")).build()))
+                }
                 manager.notify(1, builder.build())
             }
             "actions" -> {
@@ -84,7 +87,12 @@ class BenchReceiver : BroadcastReceiver() {
             }
             "bigtext" -> {
                 val text = (1..n).joinToString(" ") { "w$it" }
-                manager.notify(1, base(context, "Big text").setContentText("collapsed").setStyle(NotificationCompat.BigTextStyle().bigText(text)).build())
+                val builder = base(context, "Big text").setContentText("collapsed").setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                if (intent.getBooleanExtra("actions", false)) repeat(3) { builder.addAction(tap(context, it, "Act $it")) }
+                if (intent.getBooleanExtra("chips", false)) {
+                    builder.addAction(reply(context, 0, "Reply", RemoteInput.Builder("k").setChoices(arrayOf<CharSequence>("Good", "Fine", "Bad")).build()))
+                }
+                manager.notify(1, builder.build())
             }
             "bitmap" -> {
                 // One ARGB bitmap of n x n in a custom view.
