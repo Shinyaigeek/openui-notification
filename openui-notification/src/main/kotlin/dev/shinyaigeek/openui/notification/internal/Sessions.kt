@@ -11,6 +11,7 @@ import dev.shinyaigeek.openui.notification.plan.Dialogue
 import dev.shinyaigeek.openui.notification.plan.Hints
 import dev.shinyaigeek.openui.notification.plan.Message
 import dev.shinyaigeek.openui.notification.plan.NotificationPlan
+import dev.shinyaigeek.openui.notification.plan.Phase
 import dev.shinyaigeek.openui.notification.plan.lower
 import dev.shinyaigeek.openui.notification.runtime.ActionEvent
 import dev.shinyaigeek.openui.notification.runtime.Frame
@@ -112,6 +113,14 @@ internal object Sessions {
                 lowered = Lowered(frame, dialogue, plan)
                 return plan
             }
+
+        /**
+         * False while an answer nobody asked for has nothing to read yet. Its first post is the one that
+         * rings and shows as a heads-up for a few seconds, so it waits for the first words; measured on
+         * API 34, a heads-up of an empty notification was gone before the text arrived.
+         */
+        val worthPosting: Boolean
+            get() = !alert || plan.let { it.phase != Phase.Streaming || it.text != null || it.body != Body.None }
 
         suspend fun notification(sequence: Long): Notification {
             val plan = plan

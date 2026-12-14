@@ -19,6 +19,9 @@ import dev.shinyaigeek.openui.notification.runtime.ToolProvider
 class SampleHost : OpenUINotificationHost() {
     override val tools: ToolProvider get() = ToolProvider { Tasks.tools[it] }
 
+    /** The library's default, unless a test asked for a faster pace to see what the platform does with it. */
+    override val updateIntervalMs: Long get() = interval ?: super.updateIntervalMs
+
     /** The app's own channel and icon; the library's default channel is not used. */
     override fun channel(context: Context, key: String): Presentation {
         if (Build.VERSION.SDK_INT >= 26) {
@@ -37,7 +40,10 @@ class SampleHost : OpenUINotificationHost() {
         if (event.type == ActionEvent.ContinueConversation) Assistant.answer(context, key, event.humanFriendlyMessage)
     }
 
-    private companion object {
-        const val Channel = "assistant"
+    companion object {
+        private const val Channel = "assistant"
+
+        /** Set by `StreamReceiver --el interval <ms>`, for `tools/count-posts.sh`. Lives as long as the process. */
+        @Volatile var interval: Long? = null
     }
 }

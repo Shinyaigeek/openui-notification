@@ -99,7 +99,7 @@ internal object Poster {
             if (wait > 0) delay(wait)
             val upTo = line.requested
             val entry = line.entry
-            if (!entry.closed) {
+            if (!entry.closed && entry.worthPosting) {
                 try {
                     line.sequence = ++sequence
                     line.shown = entry.state()
@@ -123,6 +123,7 @@ internal object Poster {
         val notification = entry.notification(sequence)
         try {
             manager.notify(entry.key, NotificationId, notification)
+            if (Log.isLoggable(Tag, Log.DEBUG)) Log.d(Tag, "post $sequence of ${entry.key}")
         } catch (e: SecurityException) {
             Log.w(Tag, "posting ${entry.key} was refused", e)
         }

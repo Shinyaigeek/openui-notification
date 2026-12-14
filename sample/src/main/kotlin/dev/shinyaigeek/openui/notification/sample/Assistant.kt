@@ -118,6 +118,7 @@ class StreamReceiver : BroadcastReceiver() {
         val key = intent.getStringExtra("key") ?: "dinner"
         val replay = intent.getStringExtra("replay") ?: "brief"
         val fresh = intent.getBooleanExtra("fresh", false)
+        SampleHost.interval = intent.getLongExtra("interval", 0).takeIf { it > 0 }
         if (intent.getBooleanExtra("whole", false)) {
             val program = Assistant.read(context, replay).joinToString("") { it.text }
             Assistant.stream(context, key, replay, program = program, fresh = fresh)

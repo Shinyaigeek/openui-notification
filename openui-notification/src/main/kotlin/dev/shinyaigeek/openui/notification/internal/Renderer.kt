@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -60,8 +61,9 @@ internal class Renderer(private val context: Context, private val key: String, p
             .setAutoCancel(presentation.contentIntent != null)
             .setDeleteIntent(broadcast(DismissSlot, Wire.Dismissed, mutable = false))
             .addExtras(Bundle().apply { putLong(Poster.SequenceExtra, sequence) })
-        // A custom body draws its own bar: the platform's would take height from it that the lowering did not budget.
-        if (plan.busy && plan.body !is Body.Custom) builder.setProgress(0, 0, true)
+        // The platform's bar only when there are no words yet: collapsed, it takes the place of the text line (seen on
+        // API 34), and the words are the point. The header says what is happening either way. A custom body draws its own bar.
+        if (plan.busy && plan.body !is Body.Custom && plan.text == null && plan.said == null) builder.setProgress(0, 0, true)
         if (plan.title == null && plan.text == null && plan.body == Body.None && !plan.busy) builder.setContentText(context.getString(R.string.openui_notification_nothing))
 
         body(builder, plan)
@@ -121,7 +123,7 @@ internal class Renderer(private val context: Context, private val key: String, p
                 builder.setStyle(style)
             }
             is Body.BigPicture -> {
-                val bitmap = bitmap(body.picture, PictureWidthDp, PictureWidthDp / 2, PictureBytes)
+                val bitmap = bitmap(body.picture, PictureWidthDp, PictureWidthDp / 2, PictureBytes, PictureInsetDp)
                 val caption = said ?: body.caption
                 if (bitmap != null) builder.setStyle(NotificationCompat.BigPictureStyle().bigPicture(bitmap).setSummaryText(caption))
                 else builder.setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(alt(body.picture), caption).joinToString("\n")))
@@ -284,7 +286,7 @@ internal class Renderer(private val context: Context, private val key: String, p
     }
 
     /** The picture as a bitmap of [widthDp] x [heightDp], drawn at the highest scale that stays under [bytes] of ARGB pixels. */
-    private suspend fun bitmap(picture: Picture, widthDp: Int, heightDp: Int, bytes: Int): Bitmap? {
+    private suspend fun bitmap(picture: Picture, widthDp: Int, heightDp: Int, bytes: Int, insetDp: Int = 0): Bitmap? {
         val scale = minOf(density, kotlin.math.sqrt(bytes / (4f * widthDp * heightDp)))
         return when (picture) {
             is Picture.Drawn -> {
@@ -294,7 +296,11 @@ internal class Renderer(private val context: Context, private val key: String, p
                     muted = if (night) 0xFFC4C7C5.toInt() else 0xFF444746.toInt(),
                     grid = 0x55808080,
                 )
-                ChartPainter((widthDp * scale).toInt().coerceAtLeast(1), (heightDp * scale).toInt().coerceAtLeast(1), scale, colors).paint(picture.chart)
+                val inset = (insetDp * scale).toInt()
+                val width = (widthDp * scale).toInt().coerceAtLeast(2 * inset + 1)
+                val height = (heightDp * scale).toInt().coerceAtLeast(1)
+                val chart = ChartPainter(width - 2 * inset, height, scale, colors).paint(picture.chart)
+                if (inset == 0) chart else Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { Canvas(it).drawBitmap(chart, inset.toFloat(), 0f, null) }
             }
             is Picture.Image -> Images.load(picture.src, (maxOf(widthDp, heightDp) * scale).toInt())?.let { loaded ->
                 // The decoder halves, so the result can still be over the share; this brings it under.
@@ -341,6 +347,8 @@ internal class Renderer(private val context: Context, private val key: String, p
         /** `BigPictureStyle` keeps 416 x 208 dp of a larger picture (measured). */
         private const val PictureWidthDp = 416
         private const val PictureBytes = 2_000_000
+        /** The big picture is cropped to its box: a chart drawn to the bitmap's edge lost the start of its axis labels on API 34. */
+        private const val PictureInsetDp = 12
         /**
          * All bitmaps of one custom body share this. The system logs a warning for a custom view over
          * 2,000,000 bytes and drops the view, silently, over 5,000,000 (both measured).
