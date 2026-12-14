@@ -17,7 +17,7 @@ import dev.shinyaigeek.openui.notification.runtime.ToolProvider
 data class Presentation(
     /** A channel the app has created. The library creates none of the app's channels. */
     val channelId: String,
-    @DrawableRes val smallIcon: Int,
+    @param:DrawableRes val smallIcon: Int,
     /** The title when the program has no heading, and the assistant's name in an exchange. */
     val title: String? = null,
     /** The label of a reply action that talks to the assistant when the program asks for no input. Null offers none. */

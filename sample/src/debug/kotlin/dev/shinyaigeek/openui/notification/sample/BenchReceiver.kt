@@ -37,9 +37,7 @@ class BenchReceiver : BroadcastReceiver() {
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
                     val plan = dev.shinyaigeek.openui.notification.OpenUINotifications.plan(context, intent.getStringExtra("key") ?: "dinner")
                     plan.toString().chunked(3000).forEach { Log.i(Tag, "plan $it") }
-                    val limits = SampleHost().limits(context)
-                    val probe = "Friday, four people. Whose name goes on the booking?"
-                    Log.i(Tag, "limits $limits; the probe line is ${limits.measure.widthDp(probe, 14f)}dp wide, ${limits.measure.lines(probe, 14f, limits.widthDp)} lines")
+                    Log.i(Tag, "limits ${SampleHost().limits(context)}")
                     pending.finish()
                 }
             }
