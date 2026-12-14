@@ -123,12 +123,15 @@ class Lowering internal constructor(
         try { content() } finally { control = null }
     }
 
+    /** What a field is called: the label of the `FormControl` around it, else its own label, placeholder or name. */
+    fun label(node: Node): String = control?.first ?: node.string("label") ?: node.string("placeholder") ?: node.string("name").orEmpty()
+
     /**
      * A field answered by a reply: free text, or one of a few options. [shown] is its value as the
      * person reads it, or null when there is none.
      */
     fun field(node: Node, input: ReplyInput, shown: String?, componentType: String? = null) {
-        val label = control?.first ?: node.string("label") ?: node.string("placeholder") ?: node.string("name").orEmpty()
+        val label = label(node)
         val hinted = if (input is ReplyInput.Text && input.hint == null) ReplyInput.Text(control?.second ?: label) else input
         items.add(Item.Field(FieldEntry(node, label, hinted, shown?.ifEmpty { null }, node.fieldError, componentType)))
     }
@@ -331,8 +334,10 @@ class Lowering internal constructor(
     }
 
     private fun fitBlock(block: Block, left: Float, width: Float, top: Boolean): Fitted? {
-        fun flow(text: String, sp: Float, lineHeight: Float, chrome: Float, inner: Float, withLines: (Int) -> Block): Fitted? {
-            val natural = lines(text, sp, inner)
+        fun flow(text: String, sp: Float, lineHeight: Float, chrome: Float, inner: Float, mono: Boolean = false, withLines: (Int) -> Block): Fitted? {
+            // Monospace needs no measuring: every character is 0.6 em wide, so a line holds a known number of them.
+            val columns = floor(inner / (0.6f * sp * fs)).toInt().coerceAtLeast(1)
+            val natural = if (mono) text.lineSequence().sumOf { maxOf(1, (it.length + columns - 1) / columns) } else lines(text, sp, inner)
             // A cell of a row shows a few lines at most: three columns of long text are not a row any more.
             val room = minOf(floor((left - chrome) / (lineHeight * fs)).toInt(), if (top) Int.MAX_VALUE else CellLines)
             if (room < 1) return null
@@ -346,7 +351,7 @@ class Lowering internal constructor(
                 block.text.text, Metrics.CalloutSp, Metrics.CalloutLine,
                 2 * Metrics.CalloutPad + Metrics.Gap + (if (block.title == null) 0f else Metrics.CalloutLine * fs), width - 2 * Metrics.CalloutPad,
             ) { block.copy(maxLines = it) }
-            is Block.Code -> flow(block.text, Metrics.CodeSp, Metrics.CodeLine, 2 * Metrics.CodePad + Metrics.Gap, width - 2 * Metrics.CodePad) { block.copy(maxLines = it) }
+            is Block.Code -> flow(block.text, Metrics.CodeSp, Metrics.CodeLine, 2 * Metrics.CodePad + Metrics.Gap, width - 2 * Metrics.CodePad, mono = true) { block.copy(maxLines = it) }
             is Block.Table -> {
                 val room = floor((left - Metrics.TableHeader * fs - Metrics.Gap) / (Metrics.TableRow * fs)).toInt()
                 if (room < 1) return null

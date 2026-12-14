@@ -226,8 +226,8 @@ private val Forms = listOf(
         // No picker opens from the shade, and a date typed as free text would be stored unchecked. Left to the app.
         omit(Omission.What.Fields)
         val value = node.fieldValue()
-        val shown = (value as? OpenUIObject)?.let { "${it["from"]?.stringOrNull()} → ${it["to"]?.stringOrNull()}" } ?: value?.stringOrNull()
-        if (shown != null) block(Block.Field(node.string("name").orEmpty(), shown, node.fieldError))
+        val shown = (value as? OpenUIObject)?.let { "${it["from"]?.stringOrNull()} → ${it["to"]?.stringOrNull()}" } ?: value?.stringOrNull()?.ifBlank { null }
+        if (shown != null || node.fieldError != null) block(Block.Field(label(node), shown, node.fieldError))
     },
     NotificationComponent("Slider", Role.Field) { node ->
         val min = node.number("min") ?: 0.0

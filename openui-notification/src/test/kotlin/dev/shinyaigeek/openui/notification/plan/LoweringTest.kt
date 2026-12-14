@@ -319,6 +319,14 @@ class LoweringTest {
         val plan = plan("""root = Stack([TextContent("When?"), DatePicker("day")])""")
         assertNull(plan.actions.reply)
         assertEquals(listOf(Omission(Omission.What.Fields, 1)), plan.omissions)
+        // An empty date draws nothing: there is no row for a value nobody can enter here.
+        assertEquals("When?", (plan.body as Body.BigText).text.text)
+
+        val set = plan("""
+            root = Stack([TextContent("When?"), Form("f", Buttons([Button("Go", Action([@ToAssistant("Go")]))]), [FormControl("Day", DatePicker("day", "single", null, ${'$'}day))])])
+            ${'$'}day = "2026-12-24"
+        """.trimIndent())
+        assertEquals("When?\nDay: 2026-12-24", (set.body as Body.BigText).text.text)
     }
 
     // ---- Bodies ----
@@ -382,6 +390,13 @@ class LoweringTest {
         val natural = TextMeasure.Estimate.lines(last.text.text, 14f, 291f)
         assertTrue(last.maxLines in 1 until natural)
         assertEquals(listOf(Omission(Omission.What.Lines, natural - last.maxLines)), plan.omissions)
+    }
+
+    @Test
+    fun `code wraps by its fixed character width`() {
+        // 291 dp less the padding holds 38 characters of 12 sp monospace; 47 need two lines.
+        val plan = plan("""root = Stack([CodeBlock("kotlin", "OpenUINotifications.show(context, key, program)"), Separator()])""")
+        assertEquals(2, ((plan.body as Body.Custom).blocks.first() as Block.Code).maxLines)
     }
 
     @Test
