@@ -1,5 +1,6 @@
 package dev.shinyaigeek.openui.notification
 
+import android.app.NotificationManager
 import android.content.Context
 import dev.shinyaigeek.openui.notification.internal.Poster
 import dev.shinyaigeek.openui.notification.internal.Sessions
@@ -30,6 +31,18 @@ object OpenUINotifications {
     suspend fun cancel(context: Context, key: String) {
         Sessions.delete(context, key)
         Poster.cancel(context, key)
+    }
+
+    /**
+     * Forgets conversations whose notification is gone without a swipe: the system removes an app's
+     * notifications on a reboot, an update or a force stop, and tells nobody. A swipe and [cancel] clean
+     * up after themselves. Returns how many were forgotten. Call it when the app starts, if at all:
+     * a saved conversation is a few kilobytes.
+     */
+    suspend fun prune(context: Context): Int {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val shown = manager.activeNotifications.filter { it.id == NotificationId }.mapNotNull { it.tag }.toSet()
+        return Sessions.prune(context, shown)
     }
 
     /** What the notification of [key] shows now, read from disk if this process has not shown it yet. */

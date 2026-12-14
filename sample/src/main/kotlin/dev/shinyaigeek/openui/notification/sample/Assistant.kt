@@ -112,6 +112,7 @@ class ReplayWorker(context: Context, params: WorkerParameters) : CoroutineWorker
  * `--ez whole true` shows the program at once instead of streaming it, as an app does with a
  * program that arrived complete in an FCM data message. `--ez fresh true` forgets what the
  * conversation held before. `--es key <name>` picks the conversation (default `dinner`).
+ * `--es program '<OpenUI Lang>'` shows a program of your own (write `\n` between statements).
  */
 class StreamReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -119,7 +120,10 @@ class StreamReceiver : BroadcastReceiver() {
         val replay = intent.getStringExtra("replay") ?: "brief"
         val fresh = intent.getBooleanExtra("fresh", false)
         SampleHost.interval = intent.getLongExtra("interval", 0).takeIf { it > 0 }
-        if (intent.getBooleanExtra("whole", false)) {
+        val program = intent.getStringExtra("program")
+        if (program != null) {
+            Assistant.stream(context, key, replay, program = program.replace("\\n", "\n"), fresh = fresh)
+        } else if (intent.getBooleanExtra("whole", false)) {
             val program = Assistant.read(context, replay).joinToString("") { it.text }
             Assistant.stream(context, key, replay, program = program, fresh = fresh)
         } else {

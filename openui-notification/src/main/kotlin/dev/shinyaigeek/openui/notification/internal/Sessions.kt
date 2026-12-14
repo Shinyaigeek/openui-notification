@@ -203,6 +203,18 @@ internal object Sessions {
         }
     }
 
+    /**
+     * Deletes the saved conversations whose notification is not among [shown], the ones in the shade.
+     * A conversation this process holds open is kept; its notification may simply not be posted yet.
+     */
+    suspend fun prune(context: Context, shown: Set<String>): Int = opening.withLock {
+        val keep = (shown + open.keys).map { "${fileName(it)}.json" }.toSet()
+        withContext(Dispatchers.IO) {
+            File(context.applicationContext.filesDir, "openui-notification").listFiles().orEmpty()
+                .filter { it.name.endsWith(".json") && it.name !in keep }.count { it.delete() }
+        }
+    }
+
     suspend fun delete(context: Context, key: String) = opening.withLock {
         open.remove(key)?.close()
         file(context.applicationContext, key).delete()
