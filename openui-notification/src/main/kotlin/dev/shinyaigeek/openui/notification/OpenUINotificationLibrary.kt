@@ -44,7 +44,8 @@ class OpenUINotificationLibrary(
     companion object {
         /** OpenUI's default library (`openuiLibrary` of @openuidev/react-ui, 54 components), lowered for the shade. */
         val Default: OpenUINotificationLibrary by lazy {
-            val spec = OpenUINotificationLibrary::class.java.getResource("openui-library.spec.json")!!.readText()
+            // An absolute path: R8 moves this class to another package, and a path relative to the class then finds nothing.
+            val spec = OpenUINotificationLibrary::class.java.getResource("/dev/shinyaigeek/openui/notification/openui-library.spec.json")!!.readText()
             OpenUINotificationLibrary(spec, DefaultComponents)
         }
     }

@@ -29,27 +29,27 @@ adb logcat -c
 
 echo "== 1. a push arrives and streams"
 adb shell am broadcast -n $pkg/.StreamReceiver --es replay brief --es key dinner --ez fresh true --ef speed 0.25 >/dev/null
-sleep 9; shot 01-streaming
-sleep 16; shot 02-push; "$ui" texts | grep -E "Friday dinner|Hold it|Other times|Menu"
+"$ui" wait "Trattoria" 40; shot 01-streaming
+"$ui" wait "Hold it" 60; shot 02-push; "$ui" texts | grep -E "Friday dinner|Hold it|Other times|Menu"
 
 echo "== 2. tap an action button"
 kill_app
 "$ui" tap "Hold it"; sleep 0.9; shot 03-thinking
-sleep 7; shot 04-question; log; "$ui" texts | grep -E "Whose name|Book|Cancel"
+"$ui" wait "Book" 40; shot 04-question; log; "$ui" texts | grep -E "Whose name|Book|Cancel"
 
 echo "== 3. reply inline"
 kill_app
 "$ui" tap "Book"; sleep 1.2; "$ui" type "Mika"; sleep 0.5; shot 05-typing
 "$ui" tap "Send"; sleep 0.9; shot 06-replied
-sleep 7; shot 07-choices; log; "$ui" texts | grep -E "Mika|Window|Terrace|Counter|Choose"
+"$ui" wait "Terrace" 40; shot 07-choices; log; "$ui" texts | grep -E "Mika|Window|Terrace|Counter|Choose"
 
 echo "== 4. pick a choice"
 kill_app
 "$ui" tap "Terrace"; sleep 0.9; shot 08-chosen
-sleep 9; shot 09-done; log; "$ui" texts | grep -E "All set|Trattoria|Mika|terrace|Remind|guests|Directions|Reply"
+"$ui" wait "Directions" 40; shot 09-done; log; "$ui" texts | grep -E "All set|Trattoria|Mika|terrace|Remind|guests|Directions|Reply"
 
 echo "== 5. flip a switch drawn in the body"
 kill_app
-"$ui" tap "Tell the guests"; sleep 3; shot 10-toggled; log
+"$ui" tap "Tell the guests"; "$ui" wait "Tell the guests, on" 20; shot 10-toggled; log
 adb shell am broadcast -n $pkg/.BenchReceiver --es test plan --es key dinner >/dev/null 2>&1 || true
 sleep 1; adb logcat -d -s OpenUIBench:I | grep -o "Toggle([^)]*guests[^)]*on=[a-z]*" || true

@@ -57,7 +57,7 @@ class OpenUINotificationReceiver : BroadcastReceiver() {
         }
         // A reply is always posted again, changed or not: that is what ends the spinner the shade shows on it.
         entry.settle(after = posted.takeIf { wire is Wire.Reply })
-        Log.i("OpenUINotification", "$key: ${wire::class.java.simpleName} applied and shown in ${SystemClock.elapsedRealtime() - started} ms")
+        Log.i("OpenUINotification", "$key: ${if (wire is Wire.Reply) "reply" else "tap"} applied and shown in ${SystemClock.elapsedRealtime() - started} ms")
     }
 
     private suspend fun apply(entry: Sessions.Entry, wire: Wire, words: String?) {

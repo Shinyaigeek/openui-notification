@@ -5,6 +5,7 @@
     tools/ui.py close                collapse it
     tools/ui.py tap "Reply"          tap the first view whose text or description contains "Reply"
     tools/ui.py find "Reply"         print its bounds
+    tools/ui.py wait "Reply" 30      wait until such a view is on screen, at most 30 seconds
     tools/ui.py type "some words"    type into the focused field (spaces are handled)
     tools/ui.py shot docs/x.png      save a screenshot
     tools/ui.py texts                print every visible text with its bounds
@@ -65,6 +66,12 @@ elif command == "tap":
 elif command == "find":
     x, y, node = find(rest[0])
     print(x, y, node.get("class"), node.get("bounds"))
+elif command == "wait":
+    deadline = time.time() + float(rest[1] if len(rest) > 1 else 20)
+    while not any(rest[0] in label(n) for n in nodes()):
+        if time.time() > deadline:
+            sys.exit(f"no view with text {rest[0]!r} after waiting")
+        time.sleep(0.5)
 elif command == "type":
     adb("shell", "input", "text", rest[0].replace(" ", "%s"))
 elif command == "shot":
