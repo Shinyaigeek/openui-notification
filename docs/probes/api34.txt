@@ -1,0 +1,44 @@
+API 34, Physical size: 1080x2400, 2.625 px per dp
+== custom view height (DecoratedCustomViewStyle)
+collapsed: 48dp high, 271dp wide
+expanded, no actions: 288dp high, 311dp wide
+expanded, 3 actions: 248dp high, 311dp wide
+== actions shown of 5
+3
+== reply chips shown of 6 choices
+4
+== a choices-only action, tapped on its own button
+fired slot=100 payload=null reply=null
+== a chip, tapped
+fired slot=100 payload=null reply={k=Fine}
+== chips of the second of two reply actions
+0
+== InboxStyle lines shown of 12
+no actions: 7
+3 actions: 6
+== RemoteViews bytes (logcat of system_server)
+1 x 707 x 707 ARGB = 1999396 bytes: 
+1 x 708 x 708 ARGB = 2005056 bytes: RemoteViews too large
+3 x 645 x 645 ARGB = 4992300 bytes: RemoteViews too large
+3 x 646 x 646 ARGB = 5007792 bytes: Removed too large RemoteViews
+== one 3000 x 3000 bitmap in a custom view is kept as
+(2226064 bytes)
+== a 4000 x 2000 BigPicture is kept as
+android.picture=Bitmap (1092x546)
+== notification extras (characters in one string)
+notification-extras chars=500000 Success(kotlin.Unit)
+notification-extras chars=600000 Failure(java.lang.RuntimeException: android.os.TransactionTooLargeException: data parcel size 1203180 bytes)
+== update rate: 40 updates of one notification
+rate n=40 gap=20 ms=902 readBackMatches=21 last=rate 21 shedLogged=1
+rate n=40 gap=100 ms=4101 readBackMatches=24 last=rate 39 shedLogged=1
+rate n=40 gap=210 ms=8495 readBackMatches=35 last=rate 39 shedLogged=1
+rate n=40 gap=250 ms=10084 readBackMatches=40 last=rate 40 shedLogged=0
+rate n=40 gap=400 ms=16121 readBackMatches=40 last=rate 40 shedLogged=0
+== startActivity from the receiver of an action
+Background activity launch blocked
+startActivity from the receiver: Success(kotlin.Unit)
+== PendingIntent extras (characters in one string). 300000 stalls the app's broadcast queue, so it goes last.
+extras chars=250000 Success(kotlin.Unit)
+fired slot=-1 payload=250000 reply=null
+extras chars=300000 Success(kotlin.Unit)
+TransactionTooLargeException: data parcel size 602584 bytes

@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- On-device probes of the platform's limits. Debug builds only; the README lists what each one measured. -->
+        <receiver android:name=".BenchReceiver" android:exported="true" />
+    </application>
+</manifest>
