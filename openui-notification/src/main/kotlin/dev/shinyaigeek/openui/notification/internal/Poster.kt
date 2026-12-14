@@ -36,7 +36,9 @@ internal object Poster {
     private class Line(var entry: Sessions.Entry) {
         var requested = 0L
         val served = MutableStateFlow(0L)
+        /** The number of the newest post of this conversation, and what it showed. */
         var sequence = 0L
+        var shown: Any? = null
     }
 
     private val lines = LinkedHashMap<String, Line>()
@@ -45,29 +47,44 @@ internal object Poster {
     private var sequence = 0L
     private var interval = 300L
 
-    /** Asks for the entry's current frame to be shown, soon. */
+    /** Asks for the entry's current state to be shown, soon. Asking twice for one state is one post. */
     fun request(entry: Sessions.Entry, intervalMs: Long) {
-        scope.launch { mark(entry, intervalMs) }
+        scope.launch { mark(entry, intervalMs, force = false) }
     }
 
-    /** Returns when the shade shows the entry's current frame, or when it is clear that it will not (the notification is gone). */
-    suspend fun flush(entry: Sessions.Entry, intervalMs: Long) {
+    /** The number of the newest post of this conversation; pass it to [flush] to ask for one that is newer. */
+    suspend fun newest(entry: Sessions.Entry): Long = withContext(confined) { lines[entry.key]?.sequence ?: 0L }
+
+    /**
+     * Returns when the shade shows the entry's current state, or when it is clear that it will not
+     * (the notification is gone). With [after], at least one post newer than that number is made even
+     * if nothing changed: the spinner the shade shows on a reply only ends when the notification is posted again.
+     */
+    suspend fun flush(entry: Sessions.Entry, intervalMs: Long, after: Long? = null) {
+        var force = false
         repeat(Retries) {
-            val (line, mark) = withContext(confined) { mark(entry, intervalMs) }
+            val (line, mark) = withContext(confined) {
+                mark(entry, intervalMs, force || (after != null && (lines[entry.key]?.sequence ?: 0L) <= after))
+            }
             line.served.first { it >= mark }
             delay(ReadBackMs)
             val shown = shown(entry) ?: return
-            val (newest, pending) = withContext(confined) { line.sequence to (line.served.value < line.requested) }
-            if (shown == newest && !pending) return
-            if (shown != newest) Log.w(Tag, "post ${line.sequence} of ${entry.key} did not reach the shade (it shows $shown); posting again")
+            val (newest, settled) = withContext(confined) { line.sequence to (line.served.value >= line.requested && line.shown == entry.state()) }
+            if (shown == newest && settled) return
+            if (shown != newest) {
+                Log.w(Tag, "post $newest of ${entry.key} did not reach the shade (it shows $shown); posting again")
+                force = true
+            }
         }
     }
 
-    private fun mark(entry: Sessions.Entry, intervalMs: Long): Pair<Line, Long> {
+    private fun mark(entry: Sessions.Entry, intervalMs: Long, force: Boolean): Pair<Line, Long> {
         interval = intervalMs
         val line = lines.getOrPut(entry.key) { Line(entry) }
         line.entry = entry
-        line.requested++
+        // A post that is already waiting will show the newest state when its turn comes.
+        val waiting = line.served.value < line.requested
+        if (!waiting && (force || line.shown != entry.state())) line.requested++
         if (pump?.isActive != true) pump = scope.launch { run() }
         return line to line.requested
     }
@@ -85,6 +102,7 @@ internal object Poster {
             if (!entry.closed) {
                 try {
                     line.sequence = ++sequence
+                    line.shown = entry.state()
                     post(entry, line.sequence)
                 } catch (e: Exception) {
                     Log.e(Tag, "could not post ${entry.key}", e)

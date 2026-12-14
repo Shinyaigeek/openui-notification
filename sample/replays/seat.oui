@@ -1,0 +1,7 @@
+root = Stack([header, ask, form])
+$name = ""
+header = CardHeader("Booked", "Under the name " + $name)
+ask = TextContent("The table is yours. Where would you like to sit?")
+$seat = ""
+form = Form("seat", buttons, [FormControl("Seat", RadioGroup("seat", [RadioItem("Window", "", "window"), RadioItem("Terrace", "", "terrace"), RadioItem("Counter", "", "counter")], null, null, $seat))])
+buttons = Buttons([Button("Choose", Action([@ToAssistant("Choose the seat")]))])

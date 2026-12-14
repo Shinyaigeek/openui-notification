@@ -1,0 +1,3 @@
+root = Stack([header, steps])
+header = CardHeader("Sourdough, day two")
+steps = Steps([StepsItem("Feed the starter", "50 g flour, 50 g water"), StepsItem("Wait for it to double", "About four hours at 24 C"), StepsItem("Mix the dough", "Rest it 30 minutes"), StepsItem("Fold four times", "Every 30 minutes"), StepsItem("Shape", "Tight, seam up"), StepsItem("Proof overnight", "In the fridge"), StepsItem("Bake", "250 C, lid on for 20 minutes"), StepsItem("Cool", "One hour before cutting")])

@@ -1,0 +1,6 @@
+root = Stack([header, ask, form])
+header = CardHeader("Holding the table")
+ask = TextContent("Friday, four people. Whose name goes on the booking?")
+$name = ""
+form = Form("booking", buttons, [FormControl("Name", Input("name", "Name for the booking", "text", {required: true, minLength: 2}, $name))])
+buttons = Buttons([Button("Book", Action([@ToAssistant("Book the table")])), Button("Cancel", Action([@ToAssistant("Never mind")]), "secondary")])

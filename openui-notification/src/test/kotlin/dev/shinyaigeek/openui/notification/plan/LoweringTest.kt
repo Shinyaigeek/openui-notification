@@ -64,8 +64,9 @@ class LoweringTest {
         assertEquals("Morning brief", plan.title)
         assertEquals("Monday", plan.text)
         val body = plan.body as Body.BigText
-        assertEquals("You slept 7 h 20 min.\nTwo meetings today.", body.text.text)
-        assertEquals(listOf(RichText.Span(10, 20, RichText.Style.Bold)), body.text.spans)
+        // Expanded, the big text takes the place of the collapsed line, so it starts with what that line said.
+        assertEquals("Monday\nYou slept 7 h 20 min.\nTwo meetings today.", body.text.text)
+        assertEquals(listOf(RichText.Span(17, 27, RichText.Style.Bold)), body.text.spans)
         assertEquals(Phase.Settled, plan.phase)
         assertEquals(Actions.None, plan.actions)
         assertEquals(emptyList<Omission>(), plan.omissions)
@@ -211,6 +212,16 @@ class LoweringTest {
     }
 
     @Test
+    fun `the field a reply will ask for is left out of the body while the answer streams too`() {
+        val source = "root = Stack([TextContent(\"Name?\"), Input(\"name\", \"Your name\")])\n"
+        val streaming = open(source, streaming = true).plan()
+        assertNull(streaming.actions.reply)
+        // The same body as when it has settled: the notification does not change shape when the reply action appears.
+        assertEquals(open(source).plan().body, streaming.body)
+        assertTrue(streaming.body is Body.BigText)
+    }
+
+    @Test
     fun `a reply the form rejects is shown with its error and asked again`() {
         val session = open(addTask)
         session.reply(session.plan().actions.reply!!, "ab")
@@ -242,7 +253,8 @@ class LoweringTest {
         session.reply(first, "Kyoto")
         assertEquals(emptyList<ActionEvent>(), events)
         val second = session.plan()
-        assertEquals(Block.Field("Where to?", "Kyoto", null), (second.body as Body.Custom).blocks.single())
+        // The answered field is a line of text, so the notification is still a system template.
+        assertEquals("Where to?: Kyoto", (second.body as Body.BigText).text.text)
         val reply = second.actions.reply!!
         assertEquals("Book", reply.label)
         assertEquals(ReplyInput.Choices(listOf(ReplyInput.Option("Window", "w"), ReplyInput.Option("Aisle", "a"))), reply.input)
@@ -259,13 +271,21 @@ class LoweringTest {
     }
 
     @Test
+    fun `an answered field next to something that is not text is a row of a custom body`() {
+        val plan = plan("""
+            root = Stack([Callout("info", "Note", "Prices changed."), Form("f", Buttons([Button("Save", Action([@ToAssistant("Save")]))]), [FormControl("Priority", RadioGroup("priority", [RadioItem("Normal", "", "normal"), RadioItem("High", "", "high")], "normal"))])])
+        """.trimIndent())
+        assertEquals(Block.Field("Priority", "Normal", null), (plan.body as Body.Custom).blocks.last())
+    }
+
+    @Test
     fun `a choice with a default is not asked for and shows its value`() {
         val plan = plan("""
             root = Stack([Form("f", Buttons([Button("Save", Action([@ToAssistant("Save")]))]), [FormControl("Priority", RadioGroup("priority", [RadioItem("Normal", "", "normal"), RadioItem("High", "", "high")], "normal"))])])
         """.trimIndent())
         assertNull(plan.actions.reply)
         assertEquals(listOf("Save"), plan.actions.taps.map { it.label })
-        assertEquals(listOf(Block.Field("Priority", "Normal", null)), (plan.body as Body.Custom).blocks)
+        assertEquals("Priority: Normal", (plan.body as Body.BigText).text.text)
     }
 
     @Test
@@ -278,16 +298,20 @@ class LoweringTest {
     }
 
     @Test
-    fun `the host's free reply is offered only when the program asks for nothing`() {
+    fun `the host's free reply is offered only when the program asks for nothing and left a slot`() {
         val hints = Hints(freeReply = "Reply")
         val asked = plan("""root = Stack([TextContent("Name?"), Input("name", "Your name")])""", hints = hints)
         assertTrue(asked.actions.reply!!.target is ReplyTarget.Field)
 
-        val free = plan("""root = Stack([TextContent("Done."), Buttons([Button("A", Action([@ToAssistant("A")])), Button("B", Action([@ToAssistant("B")])), Button("C", Action([@ToAssistant("C")]))])])""", hints = hints)
-        assertEquals(ReplyAction("Reply", ReplyInput.Text(null), ReplyTarget.Assistant), free.actions.reply)
-        // The reply holds one of the three slots, so a group of three no longer fits the row.
-        assertEquals(emptyList<TapAction>(), free.actions.taps)
-        assertEquals(3, (free.body as Body.Custom).blocks.filterIsInstance<Block.Taps>().single().items.size)
+        val two = plan("""root = Stack([TextContent("Done."), Buttons([Button("A", Action([@ToAssistant("A")])), Button("B", Action([@ToAssistant("B")]))])])""", hints = hints)
+        assertEquals(ReplyAction("Reply", ReplyInput.Text(null), ReplyTarget.Assistant), two.actions.reply)
+        assertEquals(listOf("A", "B"), two.actions.taps.map { it.label })
+
+        // What the answer offers comes first: three buttons fill the row and the free reply is not offered.
+        val three = plan("""root = Stack([TextContent("Done."), Buttons([Button("A", Action([@ToAssistant("A")])), Button("B", Action([@ToAssistant("B")])), Button("C", Action([@ToAssistant("C")]))])])""", hints = hints)
+        assertNull(three.actions.reply)
+        assertEquals(listOf("A", "B", "C"), three.actions.taps.map { it.label })
+        assertTrue(three.body is Body.BigText)
     }
 
     @Test

@@ -1,0 +1,99 @@
+{"t": 400, "text": "roo"}
+{"t": 30, "text": "t ="}
+{"t": 110, "text": " Stac"}
+{"t": 18, "text": "k(["}
+{"t": 22, "text": "hea"}
+{"t": 30, "text": "der, not"}
+{"t": 18, "text": "e,"}
+{"t": 22, "text": " acti"}
+{"t": 30, "text": "ons])\nhe"}
+{"t": 60, "text": "ader ="}
+{"t": 35, "text": " Ca"}
+{"t": 30, "text": "rdHea"}
+{"t": 30, "text": "de"}
+{"t": 22, "text": "r(\"F"}
+{"t": 45, "text": "riday di"}
+{"t": 18, "text": "nn"}
+{"t": 110, "text": "er"}
+{"t": 45, "text": "\", \""}
+{"t": 60, "text": "Tratt"}
+{"t": 35, "text": "oria"}
+{"t": 30, "text": " U"}
+{"t": 22, "text": "no has a"}
+{"t": 22, "text": " tab"}
+{"t": 22, "text": "le\")\nn"}
+{"t": 18, "text": "ote = Te"}
+{"t": 25, "text": "xtC"}
+{"t": 60, "text": "ontent(\""}
+{"t": 18, "text": "The"}
+{"t": 60, "text": "y can"}
+{"t": 110, "text": " se"}
+{"t": 110, "text": "at f"}
+{"t": 18, "text": "ou"}
+{"t": 30, "text": "r at "}
+{"t": 60, "text": "19:"}
+{"t": 18, "text": "30 "}
+{"t": 35, "text": "thi"}
+{"t": 30, "text": "s F"}
+{"t": 25, "text": "rid"}
+{"t": 110, "text": "ay."}
+{"t": 25, "text": " S"}
+{"t": 35, "text": "ha"}
+{"t": 30, "text": "ll I"}
+{"t": 30, "text": " hol"}
+{"t": 110, "text": "d i"}
+{"t": 30, "text": "t?\")"}
+{"t": 18, "text": "\nact"}
+{"t": 22, "text": "ions ="}
+{"t": 60, "text": " But"}
+{"t": 35, "text": "tons([Bu"}
+{"t": 18, "text": "tt"}
+{"t": 45, "text": "on(\"Hold"}
+{"t": 25, "text": " it"}
+{"t": 60, "text": "\","}
+{"t": 25, "text": " Act"}
+{"t": 22, "text": "ion([@"}
+{"t": 60, "text": "ToA"}
+{"t": 30, "text": "ssis"}
+{"t": 18, "text": "tant"}
+{"t": 35, "text": "(\"Hold t"}
+{"t": 30, "text": "he "}
+{"t": 30, "text": "tabl"}
+{"t": 60, "text": "e\")"}
+{"t": 30, "text": "])),"}
+{"t": 25, "text": " Bu"}
+{"t": 18, "text": "tt"}
+{"t": 60, "text": "on(\"O"}
+{"t": 45, "text": "ther "}
+{"t": 45, "text": "times\""}
+{"t": 30, "text": ", Ac"}
+{"t": 110, "text": "tio"}
+{"t": 25, "text": "n([@ToAs"}
+{"t": 22, "text": "sistant("}
+{"t": 30, "text": "\"Sho"}
+{"t": 45, "text": "w oth"}
+{"t": 18, "text": "er "}
+{"t": 45, "text": "tim"}
+{"t": 22, "text": "es\")]), "}
+{"t": 35, "text": "\"secon"}
+{"t": 22, "text": "dar"}
+{"t": 25, "text": "y\"),"}
+{"t": 110, "text": " Bu"}
+{"t": 35, "text": "tto"}
+{"t": 60, "text": "n(\"M"}
+{"t": 35, "text": "enu"}
+{"t": 25, "text": "\", Ac"}
+{"t": 18, "text": "ti"}
+{"t": 22, "text": "on([@"}
+{"t": 60, "text": "Op"}
+{"t": 25, "text": "enUr"}
+{"t": 45, "text": "l(\"https"}
+{"t": 30, "text": "://w"}
+{"t": 45, "text": "ww.o"}
+{"t": 60, "text": "pen"}
+{"t": 22, "text": "ui."}
+{"t": 60, "text": "com\")"}
+{"t": 18, "text": "]), \"t"}
+{"t": 18, "text": "erti"}
+{"t": 45, "text": "ary\")]"}
+{"t": 35, "text": ")\n"}

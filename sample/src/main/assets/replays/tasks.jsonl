@@ -1,0 +1,172 @@
+{"t": 400, "text": "roo"}
+{"t": 35, "text": "t = Stac"}
+{"t": 110, "text": "k([he"}
+{"t": 60, "text": "ader, li"}
+{"t": 22, "text": "st,"}
+{"t": 22, "text": " for"}
+{"t": 25, "text": "m])\nhead"}
+{"t": 22, "text": "er ="}
+{"t": 30, "text": " Car"}
+{"t": 30, "text": "dHe"}
+{"t": 60, "text": "ade"}
+{"t": 45, "text": "r(\""}
+{"t": 45, "text": "Tasks"}
+{"t": 30, "text": "\", \""}
+{"t": 30, "text": "Kept "}
+{"t": 22, "text": "by the a"}
+{"t": 60, "text": "pp, "}
+{"t": 30, "text": "read wit"}
+{"t": 35, "text": "h a"}
+{"t": 60, "text": " Que"}
+{"t": 30, "text": "ry\")\n"}
+{"t": 30, "text": "tas"}
+{"t": 18, "text": "ks = Q"}
+{"t": 35, "text": "uer"}
+{"t": 45, "text": "y(\"l"}
+{"t": 18, "text": "istTa"}
+{"t": 60, "text": "sks\","}
+{"t": 110, "text": " {}"}
+{"t": 25, "text": ", {ro"}
+{"t": 110, "text": "ws:"}
+{"t": 25, "text": " ["}
+{"t": 22, "text": "]})"}
+{"t": 30, "text": "\nlist "}
+{"t": 30, "text": "= "}
+{"t": 110, "text": "Table("}
+{"t": 18, "text": "[Col(\"Ta"}
+{"t": 30, "text": "sk\", t"}
+{"t": 18, "text": "asks."}
+{"t": 25, "text": "ro"}
+{"t": 25, "text": "ws."}
+{"t": 45, "text": "titl"}
+{"t": 22, "text": "e), Co"}
+{"t": 110, "text": "l(\""}
+{"t": 45, "text": "Pri"}
+{"t": 30, "text": "or"}
+{"t": 30, "text": "ity\","}
+{"t": 45, "text": " @Eac"}
+{"t": 60, "text": "h(t"}
+{"t": 22, "text": "as"}
+{"t": 30, "text": "ks.r"}
+{"t": 35, "text": "ow"}
+{"t": 22, "text": "s, \"t\", "}
+{"t": 30, "text": "Tag(t."}
+{"t": 60, "text": "priori"}
+{"t": 30, "text": "ty,"}
+{"t": 35, "text": " nul"}
+{"t": 35, "text": "l,"}
+{"t": 30, "text": " \"sm\","}
+{"t": 30, "text": " t"}
+{"t": 30, "text": ".pri"}
+{"t": 18, "text": "ority =="}
+{"t": 22, "text": " \"hi"}
+{"t": 110, "text": "gh\" "}
+{"t": 45, "text": "? \"dan"}
+{"t": 30, "text": "ger\""}
+{"t": 30, "text": " : "}
+{"t": 45, "text": "\"neu"}
+{"t": 110, "text": "tral"}
+{"t": 18, "text": "\")))]"}
+{"t": 25, "text": ")\n$ti"}
+{"t": 22, "text": "tle "}
+{"t": 30, "text": "= \"\""}
+{"t": 30, "text": "\n$pr"}
+{"t": 45, "text": "iority ="}
+{"t": 22, "text": " \""}
+{"t": 60, "text": "norma"}
+{"t": 110, "text": "l\"\nf"}
+{"t": 25, "text": "orm"}
+{"t": 110, "text": " = "}
+{"t": 60, "text": "Form("}
+{"t": 110, "text": "\"new"}
+{"t": 30, "text": "Task\","}
+{"t": 60, "text": " buttons"}
+{"t": 25, "text": ", ["}
+{"t": 35, "text": "FormCont"}
+{"t": 35, "text": "rol(\"Tit"}
+{"t": 30, "text": "le\","}
+{"t": 35, "text": " In"}
+{"t": 30, "text": "pu"}
+{"t": 22, "text": "t(\"t"}
+{"t": 35, "text": "itl"}
+{"t": 25, "text": "e\", \"W"}
+{"t": 25, "text": "hat need"}
+{"t": 18, "text": "s do"}
+{"t": 35, "text": "in"}
+{"t": 18, "text": "g?\", \"te"}
+{"t": 30, "text": "xt\","}
+{"t": 18, "text": " {req"}
+{"t": 22, "text": "uir"}
+{"t": 30, "text": "ed: t"}
+{"t": 30, "text": "rue,"}
+{"t": 60, "text": " m"}
+{"t": 45, "text": "in"}
+{"t": 30, "text": "Length"}
+{"t": 18, "text": ": 3"}
+{"t": 60, "text": "}, $titl"}
+{"t": 18, "text": "e)),"}
+{"t": 110, "text": " Fo"}
+{"t": 110, "text": "rmCo"}
+{"t": 18, "text": "nt"}
+{"t": 110, "text": "ro"}
+{"t": 18, "text": "l(\""}
+{"t": 22, "text": "Priori"}
+{"t": 45, "text": "ty\", R"}
+{"t": 18, "text": "adi"}
+{"t": 60, "text": "oGr"}
+{"t": 110, "text": "ou"}
+{"t": 110, "text": "p(\"p"}
+{"t": 30, "text": "rio"}
+{"t": 45, "text": "rity\""}
+{"t": 35, "text": ", [R"}
+{"t": 25, "text": "adioIt"}
+{"t": 110, "text": "em(\""}
+{"t": 45, "text": "Nor"}
+{"t": 25, "text": "mal\""}
+{"t": 30, "text": ", \"\", "}
+{"t": 18, "text": "\"no"}
+{"t": 18, "text": "rmal"}
+{"t": 60, "text": "\"), R"}
+{"t": 45, "text": "adio"}
+{"t": 110, "text": "Ite"}
+{"t": 60, "text": "m(\"Hi"}
+{"t": 30, "text": "gh\", \""}
+{"t": 110, "text": "\", \"high"}
+{"t": 18, "text": "\")], "}
+{"t": 30, "text": "\"norma"}
+{"t": 30, "text": "l\", "}
+{"t": 22, "text": "null,"}
+{"t": 45, "text": " $priori"}
+{"t": 22, "text": "ty)"}
+{"t": 45, "text": ")])"}
+{"t": 110, "text": "\nadd = M"}
+{"t": 22, "text": "utatio"}
+{"t": 35, "text": "n(\"add"}
+{"t": 30, "text": "Tas"}
+{"t": 22, "text": "k\""}
+{"t": 35, "text": ", {"}
+{"t": 22, "text": "title:"}
+{"t": 35, "text": " $ti"}
+{"t": 60, "text": "tle"}
+{"t": 18, "text": ", pr"}
+{"t": 45, "text": "iori"}
+{"t": 30, "text": "ty: $pri"}
+{"t": 35, "text": "or"}
+{"t": 60, "text": "ity})\nbu"}
+{"t": 60, "text": "tto"}
+{"t": 22, "text": "ns "}
+{"t": 30, "text": "= But"}
+{"t": 18, "text": "tons([Bu"}
+{"t": 22, "text": "tton("}
+{"t": 22, "text": "\"Add\", A"}
+{"t": 35, "text": "ction"}
+{"t": 60, "text": "([@Run(a"}
+{"t": 110, "text": "dd),"}
+{"t": 45, "text": " @"}
+{"t": 25, "text": "Run(task"}
+{"t": 110, "text": "s), "}
+{"t": 22, "text": "@R"}
+{"t": 35, "text": "ese"}
+{"t": 60, "text": "t($tit"}
+{"t": 18, "text": "le)]))"}
+{"t": 30, "text": "])\n"}

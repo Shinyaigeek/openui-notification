@@ -3,6 +3,7 @@ package dev.shinyaigeek.openui.notification
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.RemoteInput
 import dev.shinyaigeek.openui.notification.internal.Renderer
@@ -46,9 +47,21 @@ class OpenUINotificationReceiver : BroadcastReceiver() {
             Sessions.delete(context, key)
             return
         }
+        val started = SystemClock.elapsedRealtime()
         val entry = Sessions.get(context, key)
         // A gesture made on an answer that has since been replaced is not applied to its replacement.
-        if (answer == entry.answer) when (wire) {
+        val posted = entry.posts()
+        if (answer == entry.answer) entry.atOnce {
+            apply(entry, wire, words)
+            entry.persist()
+        }
+        // A reply is always posted again, changed or not: that is what ends the spinner the shade shows on it.
+        entry.settle(after = posted.takeIf { wire is Wire.Reply })
+        Log.i("OpenUINotification", "$key: ${wire::class.java.simpleName} applied and shown in ${SystemClock.elapsedRealtime() - started} ms")
+    }
+
+    private suspend fun apply(entry: Sessions.Entry, wire: Wire, words: String?) {
+        when (wire) {
             is Wire.Tap -> wire.interactions.forEach { entry.session.dispatch(it) }
             is Wire.Reply -> when (val target = wire.target) {
                 ReplyTarget.Assistant -> words?.trim()?.ifEmpty { null }?.let { entry.session.say(it) }
@@ -59,9 +72,6 @@ class OpenUINotificationReceiver : BroadcastReceiver() {
             }
             Wire.Dismissed -> Unit
         }
-        entry.persist()
-        // Posting again is also what ends the spinner the shade shows on a reply.
-        entry.settle()
     }
 
     private companion object {

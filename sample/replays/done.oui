@@ -1,0 +1,9 @@
+root = Stack([header, ok, facts, remind, actions])
+$name = ""
+$seat = ""
+header = CardHeader("All set")
+ok = Callout("success", "Trattoria Uno", "Friday 19:30, four people.")
+facts = Table([Col("Booking", ["Name", "Seat"]), Col("", [$name, $seat])])
+$remind = {day: true}
+remind = SwitchGroup("remind", [SwitchItem("Remind me the day before", "", "day"), SwitchItem("Tell the guests", "", "guests")], "clear", $remind)
+actions = Buttons([Button("Directions", Action([@OpenUrl("https://www.openstreetmap.org/search?query=trattoria")]), "secondary")])

@@ -13,6 +13,7 @@ import dev.shinyaigeek.openui.notification.plan.Message
 import dev.shinyaigeek.openui.notification.plan.NotificationPlan
 import dev.shinyaigeek.openui.notification.plan.lower
 import dev.shinyaigeek.openui.notification.runtime.ActionEvent
+import dev.shinyaigeek.openui.notification.runtime.Frame
 import dev.shinyaigeek.openui.notification.runtime.OpenUISession
 import dev.shinyaigeek.openui.notification.runtime.SavedSession
 import kotlinx.coroutines.CoroutineScope
@@ -93,15 +94,24 @@ internal object Sessions {
 
         init {
             // A query that returns later publishes a frame on its own; the first value is the one restored, which the shade already shows.
-            scope.launch { session.frame.drop(1).collect { Poster.request(this@Entry, host.updateIntervalMs) } }
+            scope.launch { session.frame.drop(1).collect { if (holding.get() == 0) Poster.request(this@Entry, host.updateIntervalMs) } }
         }
 
-        private fun lowered(dialogue: Dialogue): NotificationPlan {
-            val presentation = host.channel(context, key)
-            return host.library.lower(session.frame.value, host.limits(context), dialogue, Hints(presentation.title, presentation.freeReply))
-        }
+        private class Lowered(val frame: Frame, val dialogue: Dialogue, val plan: NotificationPlan)
 
-        val plan: NotificationPlan get() = lowered(dialogue)
+        @Volatile private var lowered: Lowered? = null
+
+        /** What the notification shows now. Lowered once per frame and exchange. */
+        val plan: NotificationPlan
+            get() {
+                val frame = session.frame.value
+                val dialogue = dialogue
+                lowered?.takeIf { it.frame === frame && it.dialogue === dialogue }?.let { return it.plan }
+                val presentation = host.channel(context, key)
+                val plan = host.library.lower(frame, host.limits(context), dialogue, Hints(presentation.title, presentation.freeReply))
+                lowered = Lowered(frame, dialogue, plan)
+                return plan
+            }
 
         suspend fun notification(sequence: Long): Notification {
             val plan = plan
@@ -112,7 +122,8 @@ internal object Sessions {
 
         /** A new answer starts: what was shown and what the person said to it become history. */
         suspend fun begin(source: String, streaming: Boolean) {
-            val before = lowered(Dialogue.None).gist()
+            // Without the host's hints: a fallback title is not something the assistant said.
+            val before = host.library.lower(session.frame.value, host.limits(context)).gist()
             alert = dialogue.pending == null
             dialogue = Dialogue((dialogue.turns + listOfNotNull(before?.let { Message(false, it) }, dialogue.pending?.let { Message(true, it) })).takeLast(MaxTurns))
             answer++
@@ -142,8 +153,24 @@ internal object Sessions {
             }
         }
 
-        /** Waits until the shade shows the session's current frame. */
-        suspend fun settle() = Poster.flush(this, host.updateIntervalMs)
+        private val holding = java.util.concurrent.atomic.AtomicInteger()
+
+        /**
+         * Applies several changes as one: nothing is posted until [change] is done. A reply is two
+         * interactions (write the field, press the button), and the frame between them is not one to show.
+         */
+        suspend fun <T> atOnce(change: suspend () -> T): T {
+            holding.incrementAndGet()
+            try { return change() } finally { holding.decrementAndGet() }
+        }
+
+        /** Everything a post depends on. Two equal states are the same notification, and posting the second is waste. */
+        fun state(): Any = plan to answer
+
+        suspend fun posts(): Long = Poster.newest(this)
+
+        /** Waits until the shade shows the session's current frame; with [after], until a post newer than that one does. */
+        suspend fun settle(after: Long? = null) = Poster.flush(this, host.updateIntervalMs, after)
 
         fun close() {
             closed = true

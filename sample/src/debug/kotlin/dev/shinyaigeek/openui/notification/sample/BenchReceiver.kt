@@ -15,6 +15,7 @@ import android.util.Log
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
+import kotlinx.coroutines.launch
 
 /**
  * Probes of what the notification shade accepts, run from a shell:
@@ -30,6 +31,18 @@ class BenchReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel(Channel, "Bench", NotificationManager.IMPORTANCE_LOW))
         val n = intent.getIntExtra("n", 0)
         when (val test = intent.getStringExtra("test")) {
+            // Not a platform probe: prints the plan the library holds for a conversation, to compare with a screenshot.
+            "plan" -> {
+                val pending = goAsync()
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+                    val plan = dev.shinyaigeek.openui.notification.OpenUINotifications.plan(context, intent.getStringExtra("key") ?: "dinner")
+                    plan.toString().chunked(3000).forEach { Log.i(Tag, "plan $it") }
+                    val limits = SampleHost().limits(context)
+                    val probe = "Friday, four people. Whose name goes on the booking?"
+                    Log.i(Tag, "limits $limits; the probe line is ${limits.measure.widthDp(probe, 14f)}dp wide, ${limits.measure.lines(probe, 14f, limits.widthDp)} lines")
+                    pending.finish()
+                }
+            }
             "fired" -> {
                 val reply = RemoteInput.getResultsFromIntent(intent)
                 val payload = intent.getStringExtra("payload")

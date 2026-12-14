@@ -1,0 +1,4 @@
+root = Stack([header, chart, note])
+header = CardHeader("Steps this week")
+chart = BarChart(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], [Series("Steps", [6200, 7400, 5100, 9800, 8300, 12100, 8412])])
+note = TextContent("Saturday was your best day: 12,100 steps.")

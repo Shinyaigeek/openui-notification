@@ -1,0 +1,7 @@
+root = Stack([header, tabs, settings, tags])
+header = CardHeader("Home", "Living room")
+tabs = Tabs([TabItem("now", "Now", [Table([Col("Room", ["Living", "Bedroom", "Study"]), Col("Temp", [21.5, 19, 22], "number"), Col("State", [Tag("ok", null, "sm", "success"), Tag("cool", null, "sm", "info"), Tag("ok", null, "sm", "success")])])]), TabItem("week", "Week", [LineChart(["Mon", "Tue", "Wed", "Thu", "Fri"], [Series("Living", [21, 21.5, 20, 22, 21.5]), Series("Study", [22, 23, 22.5, 22, 22])], "natural")])])
+$target = [21]
+$flags = {eco: true}
+settings = Card([Slider("target", "discrete", 16, 26, 1, [21], "Target", null, $target), SwitchGroup("flags", [SwitchItem("Eco mode", "", "eco"), SwitchItem("Away", "", "away")], "clear", $flags)])
+tags = TagBlock(["heating", "auto"])

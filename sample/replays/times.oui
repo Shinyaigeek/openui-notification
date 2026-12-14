@@ -1,0 +1,6 @@
+root = Stack([header, ask, form])
+header = CardHeader("Other times on Friday")
+ask = TextContent("These are free for four people.")
+$time = ""
+form = Form("time", buttons, [FormControl("Time", Select("time", [SelectItem("1800", "18:00"), SelectItem("1845", "18:45"), SelectItem("2015", "20:15"), SelectItem("2100", "21:00"), SelectItem("2130", "21:30")], "Pick a time", null, $time))])
+buttons = Buttons([Button("Hold", Action([@ToAssistant("Hold the table")]))])

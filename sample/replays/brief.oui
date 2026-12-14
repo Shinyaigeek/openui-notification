@@ -1,0 +1,4 @@
+root = Stack([header, note, actions])
+header = CardHeader("Friday dinner", "Trattoria Uno has a table")
+note = TextContent("They can seat four at 19:30 this Friday. Shall I hold it?")
+actions = Buttons([Button("Hold it", Action([@ToAssistant("Hold the table")])), Button("Other times", Action([@ToAssistant("Show other times")]), "secondary"), Button("Menu", Action([@OpenUrl("https://www.openui.com")]), "tertiary")])

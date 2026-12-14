@@ -8,16 +8,17 @@ import dev.shinyaigeek.openui.notification.plan.Limits
 import dev.shinyaigeek.openui.notification.plan.TextMeasure
 
 /** Wrapping as the platform does it: the same line breaker a TextView in the shade will use. */
-internal class PlatformTextMeasure(private val density: Float) : TextMeasure {
-    private fun paint(sizeDp: Float) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = sizeDp * density }
+internal class PlatformTextMeasure(private val pxPerDp: Float) : TextMeasure {
+    // Not named `density`: inside `apply` that name is TextPaint's own field, which is 1.
+    private fun paint(sizeDp: Float) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = sizeDp * pxPerDp }
 
     override fun lineEnds(text: String, sizeDp: Float, widthDp: Float): IntArray {
-        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint(sizeDp), (widthDp * density).toInt().coerceAtLeast(1))
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint(sizeDp), (widthDp * pxPerDp).toInt().coerceAtLeast(1))
             .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).build()
         return IntArray(layout.lineCount.coerceAtLeast(1)) { if (layout.lineCount == 0) text.length else layout.getLineEnd(it) }
     }
 
-    override fun widthDp(text: String, sizeDp: Float): Float = paint(sizeDp).measureText(text) / density
+    override fun widthDp(text: String, sizeDp: Float): Float = paint(sizeDp).measureText(text) / pxPerDp
 }
 
 internal object DeviceLimits {

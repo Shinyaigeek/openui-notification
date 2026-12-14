@@ -1,0 +1,9 @@
+root = Stack([header, list, form])
+header = CardHeader("Tasks", "Kept by the app, read with a Query")
+tasks = Query("listTasks", {}, {rows: []})
+list = Table([Col("Task", tasks.rows.title), Col("Priority", @Each(tasks.rows, "t", Tag(t.priority, null, "sm", t.priority == "high" ? "danger" : "neutral")))])
+$title = ""
+$priority = "normal"
+form = Form("newTask", buttons, [FormControl("Title", Input("title", "What needs doing?", "text", {required: true, minLength: 3}, $title)), FormControl("Priority", RadioGroup("priority", [RadioItem("Normal", "", "normal"), RadioItem("High", "", "high")], "normal", null, $priority))])
+add = Mutation("addTask", {title: $title, priority: $priority})
+buttons = Buttons([Button("Add", Action([@Run(add), @Run(tasks), @Reset($title)]))])

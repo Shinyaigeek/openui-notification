@@ -1,0 +1,111 @@
+{"t": 400, "text": "root = S"}
+{"t": 60, "text": "tack(["}
+{"t": 25, "text": "heade"}
+{"t": 30, "text": "r, ste"}
+{"t": 30, "text": "ps])\nhea"}
+{"t": 60, "text": "der ="}
+{"t": 35, "text": " Ca"}
+{"t": 60, "text": "rdHead"}
+{"t": 22, "text": "er(\"S"}
+{"t": 25, "text": "ourdough"}
+{"t": 110, "text": ", da"}
+{"t": 30, "text": "y "}
+{"t": 110, "text": "two\""}
+{"t": 30, "text": ")\nst"}
+{"t": 18, "text": "eps ="}
+{"t": 30, "text": " Ste"}
+{"t": 35, "text": "ps([Step"}
+{"t": 35, "text": "sIte"}
+{"t": 110, "text": "m("}
+{"t": 22, "text": "\"Feed "}
+{"t": 30, "text": "th"}
+{"t": 30, "text": "e star"}
+{"t": 25, "text": "te"}
+{"t": 45, "text": "r\", \""}
+{"t": 45, "text": "50 g f"}
+{"t": 30, "text": "lour,"}
+{"t": 60, "text": " 5"}
+{"t": 25, "text": "0 g "}
+{"t": 60, "text": "wa"}
+{"t": 45, "text": "ter\"),"}
+{"t": 60, "text": " Ste"}
+{"t": 18, "text": "psIte"}
+{"t": 22, "text": "m(\"W"}
+{"t": 30, "text": "ait fo"}
+{"t": 30, "text": "r i"}
+{"t": 110, "text": "t t"}
+{"t": 35, "text": "o "}
+{"t": 22, "text": "doub"}
+{"t": 110, "text": "le\", \"Ab"}
+{"t": 110, "text": "ou"}
+{"t": 45, "text": "t fou"}
+{"t": 25, "text": "r h"}
+{"t": 110, "text": "ours a"}
+{"t": 35, "text": "t 24"}
+{"t": 45, "text": " C\""}
+{"t": 30, "text": "), S"}
+{"t": 30, "text": "teps"}
+{"t": 60, "text": "Item("}
+{"t": 30, "text": "\"Mix the"}
+{"t": 22, "text": " d"}
+{"t": 45, "text": "ough\","}
+{"t": 110, "text": " \"R"}
+{"t": 45, "text": "es"}
+{"t": 60, "text": "t i"}
+{"t": 18, "text": "t 3"}
+{"t": 18, "text": "0 m"}
+{"t": 110, "text": "inutes\")"}
+{"t": 18, "text": ", Ste"}
+{"t": 25, "text": "ps"}
+{"t": 22, "text": "It"}
+{"t": 30, "text": "em(\"Fold"}
+{"t": 18, "text": " fou"}
+{"t": 60, "text": "r "}
+{"t": 25, "text": "time"}
+{"t": 18, "text": "s\","}
+{"t": 18, "text": " \"E"}
+{"t": 60, "text": "very 3"}
+{"t": 30, "text": "0 minute"}
+{"t": 22, "text": "s\"), Ste"}
+{"t": 35, "text": "psI"}
+{"t": 45, "text": "tem("}
+{"t": 45, "text": "\"Sha"}
+{"t": 35, "text": "pe\", "}
+{"t": 25, "text": "\"Tight, "}
+{"t": 110, "text": "se"}
+{"t": 25, "text": "am "}
+{"t": 25, "text": "up\"), St"}
+{"t": 18, "text": "epsI"}
+{"t": 30, "text": "tem(\""}
+{"t": 25, "text": "Pro"}
+{"t": 22, "text": "of "}
+{"t": 60, "text": "ov"}
+{"t": 22, "text": "er"}
+{"t": 25, "text": "ni"}
+{"t": 30, "text": "ght"}
+{"t": 18, "text": "\", "}
+{"t": 25, "text": "\"In "}
+{"t": 22, "text": "the frid"}
+{"t": 18, "text": "ge\"),"}
+{"t": 35, "text": " St"}
+{"t": 110, "text": "ep"}
+{"t": 35, "text": "sIt"}
+{"t": 25, "text": "em(\"Ba"}
+{"t": 25, "text": "ke\","}
+{"t": 22, "text": " \"250"}
+{"t": 18, "text": " C, lid "}
+{"t": 30, "text": "on for 2"}
+{"t": 30, "text": "0 mi"}
+{"t": 35, "text": "nute"}
+{"t": 25, "text": "s\"),"}
+{"t": 30, "text": " Step"}
+{"t": 45, "text": "sItem"}
+{"t": 35, "text": "(\""}
+{"t": 30, "text": "Cool"}
+{"t": 35, "text": "\", "}
+{"t": 60, "text": "\"One hou"}
+{"t": 45, "text": "r b"}
+{"t": 18, "text": "efore"}
+{"t": 35, "text": " cu"}
+{"t": 22, "text": "tting\""}
+{"t": 110, "text": ")])\n"}

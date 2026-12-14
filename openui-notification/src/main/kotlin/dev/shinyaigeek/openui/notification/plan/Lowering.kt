@@ -170,17 +170,16 @@ class Lowering internal constructor(
         val fields = all.filterIsInstance<Item.Field>().map { it.field }
         val groups = all.filterIsInstance<Item.Group>()
 
-        // The reply asks for the first field that still needs an answer.
-        val target = fields.firstOrNull { it.open }?.takeIf { interactive }
+        // The reply asks for the first field that still needs an answer. While nothing may be pressed the
+        // field is known already, so the body is the same before and after the reply action appears.
+        val asked = fields.firstOrNull { it.open }
+        val target = asked?.takeIf { interactive }
         val lastOpen = target != null && fields.count { it.open && it.scope == target.scope } == 1
         val submit = if (lastOpen) groups.flatMap { it.buttons }.firstOrNull { it.primary && it.scope == target!!.scope && it.gesture is Gesture.Dispatch } else null
         var reply = target?.let { field ->
             val input = (field.input as? ReplyInput.Choices)?.let(::fitChoices) ?: field.input
             val then = submit?.let { Interaction.Press(it.node.key, it.label, validate = true) }
             ReplyAction(submit?.label ?: field.label, input, ReplyTarget.Field(field.node.key, "value", field.componentType, then))
-        }
-        if (reply == null && phase == Phase.Settled && hints.freeReply != null && limits.actions > 0) {
-            reply = ReplyAction(hints.freeReply, ReplyInput.Text(null), ReplyTarget.Assistant)
         }
         if (limits.actions == 0) reply = null
 
@@ -195,6 +194,10 @@ class Lowering internal constructor(
             slots -= buttons.size
             inRow.add(group)
         }
+        // The host's free reply takes a slot only when the program left one: what the answer offers comes first.
+        if (reply == null && phase == Phase.Settled && hints.freeReply != null && slots > 0) {
+            reply = ReplyAction(hints.freeReply, ReplyInput.Text(null), ReplyTarget.Assistant)
+        }
         val actions = Actions(reply, taps)
 
         // The first heading is the title wherever the body ends up.
@@ -204,11 +207,15 @@ class Lowering internal constructor(
         fun keep(item: Item): Boolean = when (item) {
             is Item.Group -> interactive && item !in inRow && item.buttons.any { it !== submit }
             // The field being asked for is drawn by its reply action; a row for it would only repeat the label.
-            is Item.Field -> !(item.field === target && item.field.shown == null && item.field.error == null)
+            is Item.Field -> !(item.field === asked && item.field.shown == null && item.field.error == null)
             else -> true
         }
         val rest = items.filter { it !== titled && keep(it) }
-        val blocks = rest.flatMap { blocksOf(it, submit, ::keep) }
+        val drawn = rest.flatMap { blocksOf(it, submit, ::keep) }
+        // An answered field among nothing but text is a line of that text ("Name: Mika"): the notification
+        // keeps a system template, and does not change shape because one field was filled in.
+        val lines = drawn.all { it is Block.Text || (it is Block.Field && it.value != null && it.error == null) }
+        val blocks = if (!lines) drawn else drawn.map { if (it is Block.Field) Block.Text(RichText.plain("${it.label}: ${it.value}"), Block.Size.Body, Unfitted) else it }
 
         val prose = blocks.takeIf { list -> list.all { it is Block.Text } }?.map { it as Block.Text }
         val firstLine = prose?.firstOrNull()?.text?.text ?: (blocks.firstOrNull { it is Block.Text } as Block.Text?)?.text?.text
@@ -220,7 +227,9 @@ class Lowering internal constructor(
         val body: Body = when {
             blocks.isEmpty() -> if (dialogue.turns.isNotEmpty() || dialogue.pending != null) messaging(null) else Body.None
             prose != null -> {
-                val joined = prose.map { if (it.size == Block.Size.Title) it.text.styled(RichText.Style.Bold) else it.text }.reduce { a, b -> a + RichText.plain("\n") + b }
+                // Expanded, the big text replaces the collapsed line, so the subtitle that line showed leads it.
+                val lead = listOfNotNull(titled?.subtitle?.let(RichText::plain))
+                val joined = (lead + prose.map { if (it.size == Block.Size.Title) it.text.styled(RichText.Style.Bold) else it.text }).reduce { a, b -> a + RichText.plain("\n") + b }
                 if (dialogue.turns.isNotEmpty() || dialogue.pending != null) messaging(joined.text) else Body.BigText(cut(joined, limits.bigTextLines))
             }
             steps != null -> {

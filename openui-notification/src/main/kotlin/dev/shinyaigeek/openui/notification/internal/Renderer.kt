@@ -60,7 +60,8 @@ internal class Renderer(private val context: Context, private val key: String, p
             .setAutoCancel(presentation.contentIntent != null)
             .setDeleteIntent(broadcast(DismissSlot, Wire.Dismissed, mutable = false))
             .addExtras(Bundle().apply { putLong(Poster.SequenceExtra, sequence) })
-        if (plan.busy) builder.setProgress(0, 0, true)
+        // A custom body draws its own bar: the platform's would take height from it that the lowering did not budget.
+        if (plan.busy && plan.body !is Body.Custom) builder.setProgress(0, 0, true)
         if (plan.title == null && plan.text == null && plan.body == Body.None && !plan.busy) builder.setContentText(context.getString(R.string.openui_notification_nothing))
 
         body(builder, plan)
@@ -106,12 +107,17 @@ internal class Renderer(private val context: Context, private val key: String, p
             is Body.Messaging -> {
                 val person = Person.Builder().setName(context.getString(R.string.openui_notification_you)).build()
                 val assistant = Person.Builder().setName(presentation.title ?: context.getString(R.string.openui_notification_assistant)).build()
+                // The template of a conversation has no title line of its own; this is where the answer's heading shows.
+                // and, because this template draws neither the sub text nor a progress bar, what the notification is doing.
                 val style = NotificationCompat.MessagingStyle(person)
+                    .setConversationTitle(listOfNotNull(plan.title, status(plan)).joinToString(" · ").ifEmpty { null }).setGroupConversation(false)
                 // The exchange carries no clock; the order is what matters, and it is kept by spacing the turns a second apart.
                 val now = System.currentTimeMillis()
                 body.messages.forEachIndexed { i, message ->
                     style.addMessage(message.text, now - (body.messages.size - 1 - i) * 1000L, if (message.fromPerson) null else assistant)
                 }
+                // The assistant's turn has begun and has no words yet.
+                if (plan.phase == Phase.Thinking) style.addMessage("…", now + 1000L, assistant)
                 builder.setStyle(style)
             }
             is Body.BigPicture -> {
