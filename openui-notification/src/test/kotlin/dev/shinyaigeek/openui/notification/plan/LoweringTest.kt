@@ -289,6 +289,16 @@ class LoweringTest {
     }
 
     @Test
+    fun `submitting sends the default the notification showed`() {
+        val session = open("""
+            root = Stack([Form("f", Buttons([Button("Save", Action([@ToAssistant("Save")]))]), [FormControl("Priority", RadioGroup("priority", [RadioItem("Normal", "", "normal"), RadioItem("High", "", "high")], "normal", {required: true}))])])
+        """.trimIndent())
+        session.perform(session.plan().actions.taps.single().gesture)
+        val state = events.single().formState["f"] as OpenUIObject
+        assertEquals("normal", (state["priority"] as OpenUIObject)["value"]?.stringOrNull())
+    }
+
+    @Test
     fun `options that do not fit one row of chips are counted`() {
         val items = (1..8).joinToString(", ") { """SelectItem("v$it", "Option number $it")""" }
         val plan = plan("""root = Stack([TextContent("Pick"), Select("pick", [$items])])""")

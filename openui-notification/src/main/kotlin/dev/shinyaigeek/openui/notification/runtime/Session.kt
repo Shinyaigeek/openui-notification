@@ -366,6 +366,23 @@ class OpenUISession(
         return errors.isEmpty()
     }
 
+    /**
+     * Stores each untouched field's `defaultValue`. The notification shows a default as the answer,
+     * so the form is checked and sent with it.
+     */
+    private fun keepDefaults(form: FormScope) {
+        val formNode = frames.value.find(form.key) ?: return
+        var kept = false
+        for (field in formNode.descendants()) {
+            if (library.role(field.type) != Role.Field || field.form != form || field.fieldValue() != null) continue
+            val default = field["defaultValue"]?.takeUnless { it.isNull } ?: continue
+            setField(field, "value", default, null)
+            kept = true
+        }
+        // The form is checked against the frame, which must now hold the defaults.
+        if (kept) refresh()
+    }
+
     /** The form state an event carries: the form's entry when it has one, else the whole store. */
     private fun formState(form: String?): OpenUIObject {
         val snapshot = store.snapshot
@@ -377,6 +394,7 @@ class OpenUISession(
         // A button does nothing until the whole answer has arrived: its plan may still be half written.
         if (streaming) return
         val form = node.form
+        form?.let(::keepDefaults)
         if (press.validate && form != null && !validateForm(form)) return
         val plan = node.element.props[press.prop] as? OpenUIActionPlanValue
         suspend fun emit(type: String, params: OpenUIObject, message: String) =
