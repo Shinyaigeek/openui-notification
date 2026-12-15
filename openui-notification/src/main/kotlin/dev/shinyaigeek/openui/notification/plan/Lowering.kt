@@ -2,6 +2,7 @@ package dev.shinyaigeek.openui.notification.plan
 
 import com.openui.lang.ActionStep
 import com.openui.lang.OpenUIActionPlanValue
+import com.openui.lang.OpenUIValue
 import dev.shinyaigeek.openui.notification.OpenUINotificationLibrary
 import dev.shinyaigeek.openui.notification.runtime.Frame
 import dev.shinyaigeek.openui.notification.runtime.Interaction
@@ -86,6 +87,9 @@ class Lowering internal constructor(
     private var items = ArrayList<Item>()
     private val omitted = LinkedHashMap<Omission.What, Int>()
     private var control: Pair<String, String?>? = null
+
+    /** The field asked for in the body, as taps, because its options do not fit the chip row. */
+    private var tapped: FieldEntry? = null
 
     // ---- What a component may say ----
 
@@ -179,10 +183,12 @@ class Lowering internal constructor(
         val target = asked?.takeIf { interactive }
         val lastOpen = target != null && fields.count { it.open && it.scope == target.scope } == 1
         val submit = if (lastOpen) groups.flatMap { it.buttons }.firstOrNull { it.primary && it.scope == target!!.scope && it.gesture is Gesture.Dispatch } else null
-        var reply = target?.let { field ->
-            val input = (field.input as? ReplyInput.Choices)?.let(::fitChoices) ?: field.input
-            val then = submit?.let { Interaction.Press(it.node.key, it.label, validate = true) }
-            ReplyAction(submit?.label ?: field.label, input, ReplyTarget.Field(field.node.key, "value", field.componentType, then))
+        val then = submit?.let { Interaction.Press(it.node.key, it.label, validate = true) }
+        // The shade hides the chips that do not fit its one row, so a choice the row cannot hold whole is drawn
+        // in the body as taps that answer and submit, and no reply is offered for it.
+        tapped = target?.takeIf { (it.input as? ReplyInput.Choices)?.let(::chipsFit) == false }
+        var reply = target?.takeIf { it !== tapped }?.let { field ->
+            ReplyAction(submit?.label ?: field.label, field.input, ReplyTarget.Field(field.node.key, "value", field.componentType, then))
         }
         if (limits.actions == 0) reply = null
 
@@ -210,11 +216,11 @@ class Lowering internal constructor(
         fun keep(item: Item): Boolean = when (item) {
             is Item.Group -> interactive && item !in inRow && item.buttons.any { it !== submit }
             // The field being asked for is drawn by its reply action; a row for it would only repeat the label.
-            is Item.Field -> !(item.field === asked && item.field.shown == null && item.field.error == null)
+            is Item.Field -> item.field === tapped || !(item.field === asked && item.field.shown == null && item.field.error == null)
             else -> true
         }
         val rest = items.filter { it !== titled && keep(it) }
-        val drawn = rest.flatMap { blocksOf(it, submit, ::keep) }
+        val drawn = rest.flatMap { blocksOf(it, submit, ::keep, then) }
         // An answered field among nothing but text is a line of that text ("Name: Mika"): the notification
         // keeps a system template, and does not change shape because one field was filled in.
         val lines = drawn.all { it is Block.Text || (it is Block.Field && it.value != null && it.error == null) }
@@ -273,24 +279,37 @@ class Lowering internal constructor(
         return Body.Messaging(messages.takeLast(limits.messages))
     }
 
-    /** Keeps the chips one row holds: the shade does not wrap them, it hides the ones that do not fit. */
-    private fun fitChoices(input: ReplyInput.Choices): ReplyInput.Choices {
-        var width = 0f
-        val shown = input.options.take(limits.choices).takeWhile { option ->
-            width += limits.measure.widthDp(option.label, Metrics.ChipSp * fs) + Metrics.ChipChrome
-            width <= limits.widthDp
-        }.ifEmpty { input.options.take(1) }
-        omit(Omission.What.Choices, input.options.size - shown.size)
-        return ReplyInput.Choices(shown)
+    /** Whether every option fits the one row of chips: the shade does not wrap them, it hides the ones that do not fit. */
+    private fun chipsFit(input: ReplyInput.Choices): Boolean =
+        input.options.size <= limits.choices &&
+            input.options.sumOf { (limits.measure.widthDp(it.label, Metrics.ChipSp * fs) + Metrics.ChipChrome).toDouble() } <= limits.widthDp
+
+    /** The options of [field] as rows of taps, as many to a row as fit their equal share of the width. */
+    private fun optionTaps(field: FieldEntry, then: Interaction.Press?): List<Block> {
+        val options = (field.input as ReplyInput.Choices).options
+        fun width(option: ReplyInput.Option) = limits.measure.widthDp(option.label, Metrics.TapSp * fs) + Metrics.TapChrome
+        val rows = ArrayList<MutableList<ReplyInput.Option>>()
+        for (option in options) {
+            val row = rows.lastOrNull()
+            val shared = row?.let { (it + option).maxOf(::width) * (it.size + 1) }
+            if (row != null && row.size < ButtonsPerRow && shared!! <= limits.widthDp) row.add(option) else rows.add(mutableListOf(option))
+        }
+        val label = listOf(Block.Text(RichText.plain(field.label), Block.Size.Small, Unfitted))
+        return label + rows.map { row ->
+            Block.Taps(row.map { option ->
+                val answer = Interaction.SetField(field.node.key, OpenUIValue.of(option.value), "value", field.componentType)
+                Block.Taps.Tap(option.label, gesture = Gesture.Dispatch(listOfNotNull(answer, then)))
+            }, Block.Taps.Style.Buttons)
+        }
     }
 
-    private fun blocksOf(item: Item, submit: ButtonEntry?, keep: (Item) -> Boolean): List<Block> = when (item) {
+    private fun blocksOf(item: Item, submit: ButtonEntry?, keep: (Item) -> Boolean, then: Interaction.Press? = null): List<Block> = when (item) {
         is Item.Heading -> listOfNotNull(
             item.title?.let { Block.Text(RichText.plain(it).styled(RichText.Style.Bold), Block.Size.Title, Unfitted) },
             item.subtitle?.let { Block.Text(RichText.plain(it), Block.Size.Small, Unfitted) },
         )
         is Item.Blk -> listOf(item.block)
-        is Item.Field -> listOf(Block.Field(item.field.label, item.field.shown, item.field.error))
+        is Item.Field -> if (item.field === tapped) optionTaps(item.field, then) else listOf(Block.Field(item.field.label, item.field.shown, item.field.error))
         is Item.Group -> item.buttons.filter { it !== submit }.chunked(ButtonsPerRow).map { row ->
             Block.Taps(row.map { Block.Taps.Tap(it.label, gesture = it.gesture) }, Block.Taps.Style.Buttons)
         }

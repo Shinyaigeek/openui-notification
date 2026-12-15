@@ -210,7 +210,7 @@ data class Omission(val what: What, val count: Int) {
         /** Pictures of a gallery after the first. */
         Pictures,
 
-        /** Options of a choice past what the chip row holds. */
+        /** Options of a choice past what the chip row holds. The default lowering draws such a choice as taps instead. */
         Choices,
 
         /** Fields the shade cannot ask for: a date, or a field after the one being asked. */

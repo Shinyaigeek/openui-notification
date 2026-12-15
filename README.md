@@ -187,7 +187,8 @@ notification that has since shown a newer answer is not applied to the newer ans
 - A rejected value comes back as a row with the error, and the reply is offered again.
 
   ![rejected](docs/shots/rejected.png)
-- A choice becomes chips. Tapping a chip answers and submits.
+- A choice becomes chips. Tapping a chip answers and submits. A choice whose chips do not all fit the one row
+  becomes taps in the body instead, which answer and submit the same way.
 - **A form with several fields is asked one field at a time**, in program order. A field that already has a
   value or a default is not asked. The answer to the last open field also submits. An answered field shows as
   a line ("Name: Mika"). It cannot be changed from the shade afterwards, because the reply has moved on to
@@ -248,7 +249,7 @@ All 54 components of the default library (`openuiLibrary`) have a decision. A te
 | `Button`, `Buttons` | **Native.** Notification actions when the group fits the row, else tappable rows in the body. Inert while the answer streams. |
 | `Form`, `FormControl` | **Native**, one field at a time. See above. |
 | `Input`, `TextArea` | **Native.** The inline reply. A password field shows dots. |
-| `Select`, `RadioGroup` (+ items) | **Native.** Reply chips, as many as one row holds (four on API 34). The rest are counted as left out. |
+| `Select`, `RadioGroup` (+ items) | **Native.** Reply chips when every option fits one row (at most four on API 34). Otherwise taps in the body, as many to a row as fit, so no option is hidden. |
 | `CheckBoxGroup`, `SwitchGroup` (+ items) | Rows in a custom body. A tap flips one. The mark is a text glyph, not a real compound button. |
 | `Slider` | **Degraded.** `−` and `+` steps and a bar. No drag. A range slider is drawn as its first value. |
 | `DatePicker` | **Left out and counted.** Its value is shown if it has one. |
@@ -266,7 +267,7 @@ run on.
 | what | API 34 | API 36.1 | status | what the library does with it |
 |---|---|---|---|---|
 | Actions shown, of 5 posted | 3 | 3 | measured | `Actions` cannot be built with a fourth. |
-| Reply chips shown, of 6 short ones | 4 | 5 | measured | Keeps 4, and fewer if their labels do not fit the row. |
+| Reply chips shown, of 6 short ones | 4 | 5 | measured | Chips only when all options fit 4 and the row. Else taps in the body. |
 | Chips of a second reply action | none | none | measured | One reply per plan. |
 | Tapping a choices-only action's own label | fires with no reply | same | measured | The receiver ignores a reply with no words. |
 | Expanded custom view, no actions | 288 dp high, 311 wide | 304 high, 291 wide | measured on 34. On 36 read from uiautomator bounds, not seen | `Limits.heightDp = 288`, `widthDp = 291`. |

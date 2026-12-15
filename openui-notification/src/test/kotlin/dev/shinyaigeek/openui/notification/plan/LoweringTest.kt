@@ -299,12 +299,39 @@ class LoweringTest {
     }
 
     @Test
-    fun `options that do not fit one row of chips are counted`() {
-        val items = (1..8).joinToString(", ") { """SelectItem("v$it", "Option number $it")""" }
+    fun `options that fit one row of chips are offered as chips`() {
+        val plan = plan("""root = Stack([TextContent("Pick"), Select("pick", [SelectItem("a", "A"), SelectItem("b", "B"), SelectItem("c", "C")])])""")
+        assertEquals(listOf("A", "B", "C"), (plan.actions.reply!!.input as ReplyInput.Choices).options.map { it.label })
+        assertEquals(emptyList<Omission>(), plan.omissions)
+    }
+
+    @Test
+    fun `options that do not fit one row of chips are taps in the body, and a tap answers and submits`() {
+        // Four Japanese options: two of these fill the chip row of an API 34 shade, so chips would hide half.
+        val session = open("""
+            root = Stack([TextContent("どれから片付ける？"), form])
+            form = Form("first", buttons, [FormControl("最初の一件", RadioGroup("first", [RadioItem("請求書を送る", "", "bill"), RadioItem("歯医者の予約", "", "dentist"), RadioItem("本の返却", "", "book"), RadioItem("メール返信", "", "mail")]))])
+            buttons = Buttons([Button("決めた", Action([@ToAssistant("これから片付ける")]))])
+        """.trimIndent())
+        val plan = session.plan()
+        assertNull(plan.actions.reply)
+        assertEquals(emptyList<TapAction>(), plan.actions.taps)
+        assertEquals(emptyList<Omission>(), plan.omissions)
+        val taps = (plan.body as Body.Custom).blocks.filterIsInstance<Block.Taps>().flatMap { it.items }
+        assertEquals(listOf("請求書を送る", "歯医者の予約", "本の返却", "メール返信"), taps.map { it.label })
+
+        session.perform(taps[2].gesture)
+        val event = events.single()
+        assertEquals("これから片付ける", event.humanFriendlyMessage)
+        assertEquals("book", ((event.formState["first"] as OpenUIObject)["first"] as OpenUIObject)["value"]?.stringOrNull())
+    }
+
+    @Test
+    fun `option taps share a row only while every label fits its share of the width`() {
+        val items = listOf("A", "B", "C", "A much longer option label").mapIndexed { i, l -> """SelectItem("v$i", "$l")""" }.joinToString(", ")
         val plan = plan("""root = Stack([TextContent("Pick"), Select("pick", [$items])])""")
-        val shown = (plan.actions.reply!!.input as ReplyInput.Choices).options
-        assertTrue(shown.size in 1..Limits.Default.choices)
-        assertEquals(listOf(Omission(Omission.What.Choices, 8 - shown.size)), plan.omissions)
+        val rows = (plan.body as Body.Custom).blocks.filterIsInstance<Block.Taps>().map { row -> row.items.map { it.label } }
+        assertEquals(listOf(listOf("A", "B", "C"), listOf("A much longer option label")), rows)
     }
 
     @Test

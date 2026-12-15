@@ -35,6 +35,9 @@ internal object Metrics {
     /** Padding and margin a reply chip adds to its label (measured against the chips of API 34). */
     const val ChipChrome = 40f
     const val ChipSp = 14f
+    /** Text size of a tap button in the body, and the padding and margin it adds (openui_notification_tap_button.xml). */
+    const val TapSp = 13f
+    const val TapChrome = 22f
 
     fun sp(size: Block.Size): Float = when (size) {
         Block.Size.Small -> 12f
